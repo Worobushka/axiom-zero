@@ -9,8 +9,10 @@
 use axiom_zero::{axiom_zero, Attractor, Presence};
 
 // True continuous time vs 24-bit truncated float representation
+#[allow(clippy::excessive_precision)]
 const RADAR_TICK_TRUE: f64 = 0.1000000000000000;
 // In 24-bit fixed point: 0.1 is 0.00011001100110011001100_2 ≈ 0.099999904632568359375
+#[allow(clippy::excessive_precision)]
 const RADAR_TICK_TRUNCATED: f64 = 0.099999904632568359375;
 const TICK_ERROR_DRIFT: f64 = RADAR_TICK_TRUE - RADAR_TICK_TRUNCATED; // ≈ 9.537e-8 sec/tick
 

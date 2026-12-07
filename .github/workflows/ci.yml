@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Test proc-macro crate (default & strict_math_by_default)
+        run: |
+          cargo test --manifest-path axiom_zero_macros/Cargo.toml
+          cargo test --manifest-path axiom_zero_macros/Cargo.toml --features strict_math_by_default
+      - name: Test runtime, API integration tests, and doctests
+        run: |
+          cargo test
+          cargo test --features strict_math_by_default
+      - name: Check no_std and alloc-only targets
+        run: |
+          cargo check --no-default-features
+          cargo check --no-default-features --features alloc
+      - name: Run Clippy with -D warnings
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo clippy --manifest-path axiom_zero_macros/Cargo.toml --all-targets -- -D warnings
+      - name: Run all examples
+        run: |
+          cargo run --example 01_total_presence
+          cargo run --example 02_homeostatic_service
+          cargo run --example 03_cosmic_ray_noise_resilience
+          cargo run --example 04_patriot_drift_simulation
+          cargo run --example 05_strict_profiles_and_fixed_attractor
